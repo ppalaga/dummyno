@@ -42,15 +42,15 @@ public class CacheOptions {
     }
 
     public Path toolsCacheDir() {
-        return cacheDir.resolve("tools");
+        return cacheDir().resolve("tools");
     }
 
     public Path localReferenceMavenRepositoryDir() {
-        return cacheDir.resolve("m2-ref");
+        return cacheDir().resolve("m2-ref");
     }
 
     public Path clonesDir() {
-        return cacheDir.resolve("clones");
+        return cacheDir().resolve("clones");
     }
 
     protected Path userHome() {
