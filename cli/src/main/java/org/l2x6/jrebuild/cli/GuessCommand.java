@@ -38,7 +38,8 @@ public class GuessCommand implements Runnable {
     @CommandLine.Option(names = {
             "--output", "-o" },
             description = """
-                    A file path where to write the resulting array of guessed BuildRequestAlternatives. Use - to write to STDOUT.
+                    A file path where to write the resulting array of guessed BuildRequestAlternatives.
+                    Use - (default) to write to STDOUT.
                     """,
             defaultValue = "-")
     String out;

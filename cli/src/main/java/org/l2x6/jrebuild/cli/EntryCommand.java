@@ -8,7 +8,9 @@ import io.quarkus.picocli.runtime.annotations.TopCommand;
 import picocli.CommandLine;
 
 @TopCommand
-@CommandLine.Command(mixinStandardHelpOptions = true,
+@CommandLine.Command(
+        name = "jrebuild",
+        mixinStandardHelpOptions = true,
         subcommands = { AnalyzeCommand.class, FindPncBuildsCommand.class, GuessCommand.class, RebuildCommand.class,
                 VersionCommand.class })
 public class EntryCommand {

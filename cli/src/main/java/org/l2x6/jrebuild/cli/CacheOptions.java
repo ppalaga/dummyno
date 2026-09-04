@@ -22,7 +22,11 @@ public class CacheOptions {
     @CommandLine.Option(names = {
             "--cache-dir" },
             description = """
-                    A directory under which various cache and index files are stored, such as ls-remotes-cache.txt - the tag name -> sha1 mappings are cached for remote SCM repositories.
+                    A directory under which various cache and index files are stored, such as:
+                     * ls-remotes-cache.txt - the tag name -> sha1
+                       mappings for remote SCM repositories
+                     * Tools
+                     * Checksums of reference artifacts
                     """,
             defaultValue = "~/.cache/jrebuild")
     private Path cacheDir;

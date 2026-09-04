@@ -649,6 +649,10 @@ public class ComparableVersion implements Comparable<ComparableVersion> {
         return canonical;
     }
 
+    public int getSegmentCount() {
+        return items.size();
+    }
+
     @Override
     public boolean equals(Object o) {
         return (o instanceof ComparableVersion) && items.equals(((ComparableVersion) o).items);
