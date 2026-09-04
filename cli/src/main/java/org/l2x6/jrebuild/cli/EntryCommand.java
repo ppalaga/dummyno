@@ -9,6 +9,7 @@ import picocli.CommandLine;
 
 @TopCommand
 @CommandLine.Command(mixinStandardHelpOptions = true,
-        subcommands = { AnalyzeCommand.class, FindPncBuildsCommand.class, GuessCommand.class, RebuildCommand.class })
+        subcommands = { AnalyzeCommand.class, FindPncBuildsCommand.class, GuessCommand.class, RebuildCommand.class,
+                VersionCommand.class })
 public class EntryCommand {
 }
