@@ -454,6 +454,7 @@ SPDX-License-Identifier: Apache-2.0</inlineHeader>
                                 <exclude>**/create-extension-templates/*</exclude>
                                 <exclude>**/README.*</exclude>
                                 <exclude>**/.gitkeep</exclude>
+                                <exclude>.claude/</exclude>
                                 <exclude>.gitattributes/</exclude>
                                 <exclude>.mvn/wrapper/</exclude>
                                 <exclude>LICENSE</exclude>
