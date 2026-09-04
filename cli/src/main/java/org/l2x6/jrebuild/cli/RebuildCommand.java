@@ -76,7 +76,7 @@ public class RebuildCommand implements Runnable {
     @Override
     public void run() {
         final Path absM2Repo = cacheOptions.resolveHome(m2Options.m2Repo);
-        final Path absBuildReportsDir = cacheOptions.resolveHome(buildReportsDir);
+        final Path absBuildReportsDir = buildReportsDir.toAbsolutePath().normalize();
         if (!Files.exists(absBuildReportsDir)) {
             try {
                 Files.createDirectories(absBuildReportsDir);
@@ -149,6 +149,10 @@ public class RebuildCommand implements Runnable {
         BuildReport result = resultUni.await().indefinitely();
         log.infof("Stored build report in %s", BuildReportStorage.FilesystemBuildReportStorage.path(reportStorageDir, result));
         log.infof("Rebuilt\n\n%s:\n\n%s\n.", buildRequest.buildGroup(), result.reproducibility().toFormatedString("    "));
+        String msg = result.errorMessage();
+        if (msg != null) {
+            log.error(msg);
+        }
         return result;
     }
 

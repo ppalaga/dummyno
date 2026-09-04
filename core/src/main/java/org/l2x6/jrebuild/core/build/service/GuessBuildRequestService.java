@@ -475,7 +475,11 @@ public record GuessBuildRequestService(
                             buildGroup,
                             os(),
                             arch(),
-                            rootPaths.stream().map(Path::toString).map(PomTunerUtils::toUnixPath).toList(),
+                            rootPaths.stream()
+                                    .map(Path::toString)
+                                    .filter(p -> !p.isEmpty())
+                                    .map(PomTunerUtils::toUnixPath)
+                                    .toList(),
                             tuple.getItem1(),
                             tuple.getItem2()));
 

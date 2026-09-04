@@ -10,6 +10,7 @@ import java.util.Comparator;
 import java.util.Optional;
 import org.l2x6.jrebuild.api.os.Tool;
 import org.l2x6.jrebuild.api.util.ComparableVersion;
+import org.l2x6.jrebuild.core.build.service.FoojayDiscoService.KnownJvmVendor;
 import org.l2x6.jrebuild.core.jackson.Serializers;
 
 public record JavaDistroAndVersion(
@@ -31,7 +32,11 @@ public record JavaDistroAndVersion(
     }
 
     Optional<Tool> tool() {
-        return Optional.of(new Tool("sdkman", "java", version + "-" + distro));
+        return Optional.of(new Tool("sdkman", "java", version + "-" + sdkmanDistroCode(distro)));
+    }
+
+    static String sdkmanDistroCode(String foojayDistro) {
+        return KnownJvmVendor.ofFoojayDistroName(foojayDistro).map(KnownJvmVendor::sdkManDistroCode).orElse("tem");
     }
 
     @Override

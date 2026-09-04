@@ -27,22 +27,21 @@ public record BuildRequestAlternatives(
 
     public String createBuildScript(BuildTool bt, Shell shell) {
         StringBuilder cmd = new StringBuilder();
-        if (rootPaths == null || rootPaths.isEmpty()) {
-            createBuildScript(cmd, bt, shell, ".");
-        } else {
-            for (String p : rootPaths) {
-                if (!cmd.isEmpty()) {
-                    cmd.append('\n');
-                }
-                createBuildScript(cmd, bt, shell, p);
+        final List<String> rps = (rootPaths == null || rootPaths.isEmpty())
+                ? List.of(".")
+                : rootPaths;
+        for (String p : rps) {
+            if (!cmd.isEmpty()) {
+                cmd.append('\n');
             }
+            createBuildScript(cmd, bt, shell, p);
         }
         return cmd.toString();
     }
 
     void createBuildScript(StringBuilder cmd, BuildTool bt, Shell shell, String path) {
         cmd.append(bt.command(os, shell));
-        if (!".".equals(path)) {
+        if (!".".equals(path) && !"".equals(path)) {
             cmd.append(" -f ").append(path);
         }
         cmd.append(

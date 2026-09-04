@@ -59,8 +59,6 @@ public class GuessCommandIT {
                   - distro: Temurin
                     version: 11.0.25
                   - distro: Temurin
-                    version: 11
-                  - distro: Temurin
                     version: 8
                 """);
     }

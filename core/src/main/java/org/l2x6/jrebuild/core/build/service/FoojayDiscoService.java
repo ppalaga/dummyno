@@ -9,6 +9,7 @@ import io.smallrye.mutiny.Uni;
 import io.smallrye.mutiny.infrastructure.Infrastructure;
 import java.time.ZonedDateTime;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
@@ -59,42 +60,59 @@ public class FoojayDiscoService {
      * Adapted from
      * https://github.com/gradle/gradle/blob/c29deea7d8cd7625ee4c33155e9d404a981f2a67/platforms/jvm/jvm-services/src/main/java/org/gradle/internal/jvm/inspection/JvmVendor.java#L23
      */
-    enum KnownJvmVendor {
-        TEMURIN("temurin", "temurin|adoptium|eclipse foundation", "Eclipse Temurin", "Temurin"),
-        ADOPTOPENJDK("adoptopenjdk", "aoj|adoptopenjdk", "AdoptOpenJDK", "AOJ"),
-        AMAZON("amazon", "amazon|corretto", "Amazon Corretto", "Corretto"),
-        ALIBABA("alibaba", "alibaba|dragonwell", "Alibaba", "Dragonwell"),
-        APPLE("apple", "Apple", null),
-        AZUL("azul systems", "azul|zulu", "Azul Zulu", "Zulu"),
-        BELLSOFT("bellsoft", "bellsoft|liberica", "BellSoft Liberica", "Liberica"),
-        GRAAL_VM("graalvm community", "graalvm|graal vm", "GraalVM Community", "GraalVM Community"),
-        HEWLETT_PACKARD("hewlett-packard", "hp|hewlett", "HP-UX", null),
-        IBM("ibm", "ibm|semeru|international business machines corporation", "IBM", "Semeru"),
-        JETBRAINS("jetbrains", "jbr|jetbrains", "JetBrains", "JetBrains"),
-        MICROSOFT("microsoft", "Microsoft", "Microsoft"),
-        ORACLE("oracle", "Oracle", "Oracle OpenJDK"),
-        RED_HAT("red hat", "red ?hat", "Red Hat", "Red Hat"),
-        SAP("sap se", "sap", "SAP SapMachine", "SAP Machine"),
-        TENCENT("tencent", "tencent|kona", "Tencent", "Kona"),
-        UNKNOWN("unknown", "unknown", null);
+    public enum KnownJvmVendor {
+        TEMURIN("temurin", "temurin|adoptium|eclipse foundation", "Eclipse Temurin", "Temurin", "tem"),
+        ADOPTOPENJDK("adoptopenjdk", "aoj|adoptopenjdk", "AdoptOpenJDK", "AOJ", "adpt"),
+        AMAZON("amazon", "amazon|corretto", "Amazon Corretto", "Corretto", "amzn"),
+        ALIBABA("alibaba", "alibaba|dragonwell", "Alibaba", "Dragonwell", null),
+        APPLE("apple", "Apple", null, null),
+        AZUL("azul systems", "azul|zulu", "Azul Zulu", "Zulu", "zulu"),
+        BELLSOFT("bellsoft", "bellsoft|liberica", "BellSoft Liberica", "Liberica", "librca"),
+        GRAAL_VM("graalvm community", "graalvm|graal vm", "GraalVM Community", "GraalVM Community", "graalce"),
+        HEWLETT_PACKARD("hewlett-packard", "hp|hewlett", "HP-UX", null, null),
+        IBM("ibm", "ibm|semeru|international business machines corporation", "IBM", "Semeru", "sem"),
+        JETBRAINS("jetbrains", "jbr|jetbrains", "JetBrains", "JetBrains", "jbr"),
+        MICROSOFT("microsoft", "Microsoft", "Microsoft", "ms"),
+        ORACLE("oracle", "Oracle", "Oracle OpenJDK", "oracle"),
+        RED_HAT("red hat", "red ?hat", "Red Hat", "Red Hat", null),
+        SAP("sap se", "sap", "SAP SapMachine", "SAP Machine", "sapmchn"),
+        TENCENT("tencent", "tencent|kona", "Tencent", "Kona", "kona"),
+        UNKNOWN("unknown", "unknown", null, null);
 
         private final String indicatorString;
         private final Pattern indicatorPattern;
         private final String displayName;
         private final String foojayDistroName;
+        private final String sdkManDistroCode;
 
-        KnownJvmVendor(String indicatorString, String displayName, String foojayDistroName) {
+        public String sdkManDistroCode() {
+            return sdkManDistroCode;
+        }
+
+        KnownJvmVendor(String indicatorString, String displayName, String foojayDistroName, String sdkManDistroCode) {
             this.indicatorString = indicatorString;
             this.indicatorPattern = Pattern.compile(indicatorString, Pattern.CASE_INSENSITIVE);
             this.displayName = displayName;
             this.foojayDistroName = foojayDistroName;
+            this.sdkManDistroCode = sdkManDistroCode;
         }
 
-        KnownJvmVendor(String indicatorString, String pattern, String displayName, String foojayDistroName) {
+        KnownJvmVendor(String indicatorString, String pattern, String displayName, String foojayDistroName,
+                String sdkManDistroCode) {
             this.indicatorString = indicatorString;
             this.indicatorPattern = Pattern.compile(pattern, Pattern.CASE_INSENSITIVE);
             this.displayName = displayName;
             this.foojayDistroName = foojayDistroName;
+            this.sdkManDistroCode = sdkManDistroCode;
+        }
+
+        public static Optional<KnownJvmVendor> ofFoojayDistroName(String fooJayDistroName) {
+            for (KnownJvmVendor jvmVendor : KnownJvmVendor.values()) {
+                if (fooJayDistroName.equals(jvmVendor.foojayDistroName)) {
+                    return Optional.of(jvmVendor);
+                }
+            }
+            return Optional.empty();
         }
 
         static KnownJvmVendor of(String rawVendor) {
