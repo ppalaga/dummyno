@@ -123,10 +123,9 @@ public record GuessBuildRequestService(
                                         foojayDiscoService,
                                         buildToolVersionsService,
                                         rootDirs);
-                                if (exists) {
-                                    result.buildToolDetector.toolVersions.computeIfAbsent(BuildTool.maven_wrapper,
-                                            _ -> new TreeSet<>(Comparator.reverseOrder()));
-                                }
+                                result.buildToolDetector.toolVersions.computeIfAbsent(
+                                        exists ? BuildTool.maven_wrapper : BuildTool.maven,
+                                        _ -> new TreeSet<>(Comparator.reverseOrder()));
                                 return Uni.createFrom().item(result);
                             });
                 });
