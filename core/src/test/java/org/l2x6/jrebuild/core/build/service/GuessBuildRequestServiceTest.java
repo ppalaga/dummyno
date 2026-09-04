@@ -61,8 +61,9 @@ public class GuessBuildRequestServiceTest {
                     bg,
                     Os.LINUX,
                     Arch.amd64,
+                    List.of(),
                     Set.of(bt),
-                    Stream.of("11.0.25", "11", "8").map(ComparableVersion::new).map(JavaDistroAndVersion::temurin)
+                    Stream.of("11.0.25", "8").map(ComparableVersion::new).map(JavaDistroAndVersion::temurin)
                             .collect(Collectors.toCollection(TreeSet::new)));
             Assertions.assertThat(actual).isEqualTo(expected);
 

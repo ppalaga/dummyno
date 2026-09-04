@@ -5,17 +5,27 @@
 package org.l2x6.jrebuild.core.build;
 
 import java.util.Optional;
+import org.l2x6.jrebuild.api.os.Os;
+import org.l2x6.jrebuild.api.os.Shell;
 import org.l2x6.jrebuild.api.os.Tool;
 import org.l2x6.jrebuild.api.util.ComparableVersion;
 import org.l2x6.jrebuild.core.build.service.LocalToolService.CliAssuredPackager;
 import org.l2x6.jrebuild.core.build.service.LocalToolService.Sdkman;
 
 public enum BuildTool {
-    maven_wrapper(true, "./mvnw"),
+    maven_wrapper(true, "./mvnw") {
+        public String command(Os os, Shell shell) {
+            return command() + (os == Os.WINDOWS ? ".cmd" : "");
+        }
+    },
     gradle_wrapper(true, "./gradlew"),
     maven(false, "mvn") {
         public Optional<Tool> tool(String version) {
             return Optional.of(CliAssuredPackager.maven(version));
+        }
+
+        public String command(Os os, Shell shell) {
+            return command() + (os == Os.WINDOWS ? ".cmd" : "");
         }
     },
     gradle(false, "gradle") {
@@ -39,6 +49,10 @@ public enum BuildTool {
 
     public String command() {
         return command;
+    }
+
+    public String command(Os os, Shell shell) {
+        return command();
     }
 
     public boolean isWrapper() {

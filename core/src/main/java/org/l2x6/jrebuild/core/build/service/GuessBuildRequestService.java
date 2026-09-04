@@ -55,6 +55,7 @@ import org.l2x6.jrebuild.core.build.*;
 import org.l2x6.jrebuild.core.build.service.ResourceMatchService.BaseResourceMatchService.TextResourceMatchService;
 import org.l2x6.jrebuild.core.maven.ReferenceMavenRepository;
 import org.l2x6.jrebuild.core.scm.CloneDirectoriesLayout;
+import org.l2x6.pom.tuner.PomTunerUtils;
 import org.l2x6.pom.tuner.model.Gavtcf;
 
 public record GuessBuildRequestService(
@@ -474,6 +475,7 @@ public record GuessBuildRequestService(
                             buildGroup,
                             os(),
                             arch(),
+                            rootPaths.stream().map(Path::toString).map(PomTunerUtils::toUnixPath).toList(),
                             tuple.getItem1(),
                             tuple.getItem2()));
 

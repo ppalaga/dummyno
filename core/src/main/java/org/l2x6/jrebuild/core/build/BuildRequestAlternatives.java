@@ -17,6 +17,7 @@ public record BuildRequestAlternatives(
         BuildGroup<FqScmRef> buildGroup,
         Os os,
         Arch arch,
+        List<String> rootPaths,
         @JsonDeserialize(as = TreeSet.class) Set<BuildToolAndVersion> buildTool,
         @JsonDeserialize(as = TreeSet.class) Set<JavaDistroAndVersion> java) implements Iterable<BuildRequest> {
 
@@ -25,10 +26,24 @@ public record BuildRequestAlternatives(
     }
 
     public String createBuildScript(BuildTool bt, Shell shell) {
+        StringBuilder cmd = new StringBuilder();
+        if (rootPaths == null || rootPaths.isEmpty()) {
+            createBuildScript(cmd, bt, shell, ".");
+        } else {
+            for (String p : rootPaths) {
+                if (!cmd.isEmpty()) {
+                    cmd.append('\n');
+                }
+                createBuildScript(cmd, bt, shell, p);
+            }
+        }
+        return cmd.toString();
+    }
 
-        StringBuilder cmd = new StringBuilder(bt.command());
-        if (os == Os.WINDOWS && ("mvn".equals(cmd.toString()) || "./mvnw".equals(cmd.toString()))) {
-            cmd.append(".cmd");
+    void createBuildScript(StringBuilder cmd, BuildTool bt, Shell shell, String path) {
+        cmd.append(bt.command(os, shell));
+        if (!".".equals(path)) {
+            cmd.append(" -f ").append(path);
         }
         cmd.append(
                 " clean deploy -ntp -DskipTests -Dgpg.skip -DskipPublishing -Dcheckstyle.skip -Dpmd.skip deploy:deploy -DaltDeploymentRepository=local::${DEPLOYMENT_REPO}");
@@ -41,8 +56,6 @@ public record BuildRequestAlternatives(
             // TODO: figure out whether there is some special profile for javadoc and sources
         }
         releaseProfiles.forEach(profile -> cmd.append(" -P").append(profile));
-
-        return cmd.toString();
     }
 
     @Override
