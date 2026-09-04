@@ -27,6 +27,7 @@ import org.l2x6.jrebuild.api.scm.ScmRef.Kind;
 import org.l2x6.jrebuild.api.scm.ScmRepository;
 import org.l2x6.jrebuild.api.util.ComparableVersion;
 import org.l2x6.jrebuild.core.build.*;
+import org.l2x6.jrebuild.core.build.service.GuessBuildRequestService.BuildRequestAlternativesBuilder;
 import org.l2x6.jrebuild.core.build.service.TestEnvironment.RemoteRepository;
 import org.l2x6.pom.tuner.MavenRepository;
 import org.l2x6.pom.tuner.model.Gavtc;
@@ -71,6 +72,23 @@ public class GuessBuildRequestServiceTest {
                             "./mvnw clean deploy -ntp -DskipTests -Dgpg.skip -DskipPublishing -Dcheckstyle.skip -Dpmd.skip deploy:deploy -DaltDeploymentRepository=local::${DEPLOYMENT_REPO}");
         }
 
+    }
+
+    @Test
+    void removeUnspecificVersions() {
+        Set<ComparableVersion> versions = new TreeSet<>(Comparator.reverseOrder());
+        versions.add(new ComparableVersion("1.2.3"));
+        versions.add(new ComparableVersion("1.2"));
+        versions.add(new ComparableVersion("1"));
+        versions.add(new ComparableVersion("2.2.3"));
+        versions.add(new ComparableVersion("2.2"));
+        versions.add(new ComparableVersion("2"));
+        versions = BuildRequestAlternativesBuilder.removeUnspecificVersions(versions);
+        Assertions.assertThat(versions).containsExactly(
+                new ComparableVersion("2.2.3"),
+                new ComparableVersion("2.2"),
+                new ComparableVersion("1.2.3"),
+                new ComparableVersion("1.2"));
     }
 
     @Test

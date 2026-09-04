@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -123,7 +125,7 @@ public record GuessBuildRequestService(
                                         rootDirs);
                                 if (exists) {
                                     result.buildToolDetector.toolVersions.computeIfAbsent(BuildTool.maven_wrapper,
-                                            _ -> new ConcurrentHashSet<>());
+                                            _ -> new TreeSet<>(Comparator.reverseOrder()));
                                 }
                                 return Uni.createFrom().item(result);
                             });
@@ -172,7 +174,8 @@ public record GuessBuildRequestService(
                             Matcher m = TextResourceMatchService.JAVADOC_GENERATED_BY_TIMESTAMP_PATTERN.matcher(html);
                             if (m.find()) {
                                 buildInfo.javaDistroDetector.toolVersions
-                                        .computeIfAbsent(JavaDistroAndVersion.UNKNOWN, k -> new ConcurrentHashSet<>())
+                                        .computeIfAbsent(JavaDistroAndVersion.UNKNOWN,
+                                                k -> new TreeSet<>(Comparator.reverseOrder()))
                                         .add(new ComparableVersion(m.group(1)));
                             }
                             return Uni.createFrom().voidItem();
@@ -373,7 +376,8 @@ public record GuessBuildRequestService(
                 if (distro == null) {
                     versionsOfUnknownDistro.addAll(en.getValue());
                 } else {
-                    intermediaryResult.computeIfAbsent(distro, _ -> new TreeSet<>()).addAll(en.getValue());
+                    intermediaryResult.computeIfAbsent(distro, _ -> new TreeSet<>(Comparator.reverseOrder()))
+                            .addAll(en.getValue());
                 }
             }
             if (!versionsOfUnknownDistro.isEmpty()) {
@@ -389,7 +393,7 @@ public record GuessBuildRequestService(
             List<Uni<JavaDistroAndVersion>> result = new ArrayList<>();
             for (Entry<String, Set<ComparableVersion>> en : intermediaryResult.entrySet()) {
                 String distro = en.getKey();
-                Set<ComparableVersion> versions = en.getValue();
+                Set<ComparableVersion> versions = removeUnspecificVersions(en.getValue());
                 if (versions.isEmpty()) {
                     Uni<JavaDistroAndVersion> item = releaseDate
                             .chain(foojayDiscoService::latestJavaDistroAndVersionAsOf)
@@ -408,6 +412,26 @@ public record GuessBuildRequestService(
             }
 
             return Uni.join().all(result).andCollectFailures().map(list -> Collections.unmodifiableSet(new TreeSet<>(list)));
+        }
+
+        static Set<ComparableVersion> removeUnspecificVersions(Set<ComparableVersion> versions) {
+            Comparator<ComparableVersion> comparator = Comparator.reverseOrder();
+            ComparableVersion previousVersion = null;
+            Iterator<ComparableVersion> it = versions.iterator();
+            Set<String> specificMajors = new HashSet<>();
+            while (it.hasNext()) {
+                ComparableVersion v = it.next();
+                if (previousVersion != null && comparator.compare(previousVersion, v) > 0) {
+                    throw new IllegalStateException("Versions must be sorted in reverse order; found " + versions);
+                }
+                previousVersion = v;
+                if (v.getSegmentCount() > 1) {
+                    specificMajors.add(v.getMajor());
+                } else if (v.getSegmentCount() == 1 && specificMajors.contains(v.getMajor())) {
+                    it.remove();
+                }
+            }
+            return versions;
         }
 
         public void detectOs(Function<String, String> getManifestAttribute) {
@@ -576,7 +600,4 @@ public record GuessBuildRequestService(
         }
     }
 
-    public record OsAndJava(Os os, Optional<String> javaVersion, Optional<String> javaDistro) {
-
-    }
 }

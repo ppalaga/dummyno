@@ -60,6 +60,10 @@ public class ComparableVersion implements Comparable<ComparableVersion> {
 
     private ListItem items;
 
+    public String getMajor() {
+        return items.get(0).toString();
+    }
+
     private interface Item {
         int INT_ITEM = 3;
         int LONG_ITEM = 4;

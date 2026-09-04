@@ -15,4 +15,12 @@ public class ComparableVersionTest {
         Assertions.assertThat(new ComparableVersion("1.2.3").getSegmentCount()).isEqualTo(3);
         Assertions.assertThat(new ComparableVersion("1.2.3-SNAPSHOT").getSegmentCount()).isEqualTo(4);
     }
+
+    @Test
+    void getMajor() {
+        Assertions.assertThat(new ComparableVersion("1").getMajor()).isEqualTo("1");
+        Assertions.assertThat(new ComparableVersion("1.2").getMajor()).isEqualTo("1");
+        Assertions.assertThat(new ComparableVersion("1.2.3").getMajor()).isEqualTo("1");
+        Assertions.assertThat(new ComparableVersion("1.2.3-SNAPSHOT").getMajor()).isEqualTo("1");
+    }
 }
