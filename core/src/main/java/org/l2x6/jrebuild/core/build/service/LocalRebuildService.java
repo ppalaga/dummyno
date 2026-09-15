@@ -120,7 +120,6 @@ public record LocalRebuildService(
                     "The current OS " + currentOsArch + " does not match the requested OS " + buildRequest.osArch()));
         }
 
-        @SuppressWarnings("unused")
         Uni<String> commitIdUni = Uni.createFrom()
                 .item(() -> {
                     /* Checkout the sources */
@@ -149,7 +148,7 @@ public record LocalRebuildService(
                     for (Tool tool : buildRequest.tools()) {
                         // TODO: install the tools in parallel
                         // TODO: even in parallel with git checkout
-                        InstalledTool installed = tools.install(tool);
+                        Uni<InstalledTool> installed = tools.install(tool);
                         installed.preparePathEnvironmentVariable(joiner::add);
                         installed.prepareEnvironmentVariables(env::put);
                     }

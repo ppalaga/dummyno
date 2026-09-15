@@ -4,17 +4,19 @@
  */
 package org.l2x6.jrebuild.core.build.service;
 
-import io.foojay.api.discoclient.DiscoClient;
-import io.smallrye.mutiny.Uni;
-import io.smallrye.mutiny.infrastructure.Infrastructure;
-import java.time.ZonedDateTime;
-import java.util.Locale;
 import java.util.Optional;
-import java.util.Set;
-import java.util.TreeSet;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import org.l2x6.jrebuild.core.build.JavaDistroAndVersion;
+
+import io.smallrye.mutiny.Uni;
+import org.l2x6.discotheq.api.DiscoClient;
+import org.l2x6.discotheq.api.model.ApiResponse;
+import org.l2x6.discotheq.api.model.DiscoPackage;
+import org.l2x6.discotheq.api.model.Distribution;
+import org.l2x6.discotheq.api.model.OperatingSystem;
+import org.l2x6.discotheq.api.model.OperatingSystem.KnownOperatingSystem;
+import org.l2x6.jrebuild.api.os.Arch;
+import org.l2x6.jrebuild.api.os.Os;
+import org.l2x6.jrebuild.common.StackTraceLessException;
 
 public class FoojayDiscoService {
 
@@ -22,38 +24,43 @@ public class FoojayDiscoService {
 
     public FoojayDiscoService() {
         super();
-        this.discoClient = new DiscoClient();
+        this.discoClient = DiscoClient.of();
     }
 
-    public Uni<JavaDistroAndVersion> latestJavaDistroAndVersionAsOf(ZonedDateTime timestamp) {
-        throw new UnsupportedOperationException();
+    public Uni<Distribution> findDistro(String distro, String version) {
+        return discoClient.distributions().includeSynonyms().includeVersions().call()
+            .map(ApiResponse::result)
+            .map(distros -> distros
+                .stream()
+                .filter(dist -> dist.apiParameter().equals(distro) || dist.synonyms().contains(distro))
+                .filter(dist -> dist.versions().contains(version))
+                .toList()
+            )
+            .chain(distros -> switch (distros.size()) {
+                case 0 -> Uni.createFrom().failure(() -> new StackTraceLessException("No such Java distribution "+ distro + " "+ version));
+                case 1 -> Uni.createFrom().item(distros.get(0));
+                default -> Uni.createFrom().failure(() -> new StackTraceLessException("Multiple Java distributions found for "+ distro + " and "+ version + ": " + distros));
+            });
     }
 
-    public Uni<Set<String>> findDistributionNamesThatSupportVersion(String version) {
-        return Uni.createFrom()
-                .item(() -> discoClient
-                        .getDistributionsThatSupportVersion(version)
-                        .stream()
-                        .map(d -> d.getName().toLowerCase(Locale.ROOT))
-                        .collect(Collectors.toCollection(() -> (Set<String>) new TreeSet<String>())))
-                .runSubscriptionOn(Infrastructure.getDefaultWorkerPool());
+    public Uni<DiscoPackage> findPackage(Os os, Arch arch, String distro, String version) {
+        return findDistro(distro, version)
+            .chain(dist -> discoClient.packagesAll().downloadable().call()
+                .map(ApiResponse::result)
+                .map(pkgs -> pkgs
+                    .stream()
+                    .filter(pkg -> pkg.))
+            );
     }
 
-    public String vendorToDistro(String vendor) {
-        KnownJvmVendor knownVendor = KnownJvmVendor.of(vendor);
-        if (knownVendor != null && knownVendor != KnownJvmVendor.UNKNOWN) {
-            return knownVendor.foojayDistroName();
-        }
-        return null;
-        /*
-         * Sun Microsystems Inc. (pre-2010, old jars)
-         * Oracle Corporation (Oracle JDK — and a huge number of OpenJDK builds that never changed the vendor property)
-         * Eclipse Adoptium / AdoptOpenJDK (Temurin and its predecessor)
-         * Azul Systems, Inc. (Zulu)
-         * GraalVM Community / Oracle GraalVM / Oracle Labs
-         * Alibaba (Dragonwell), SAP SE (SapMachine), Tencent (Kona), JetBrains s.r.o. (JetBrains Runtime)
-         * occasionally N/A or an empty parenthetical from bare OpenJDK builds
-         */
+
+
+    static OperatingSystem operatingSystem(Os os) {
+        return switch (os) {
+            case LINUX -> KnownOperatingSystem.LINUX;
+            case MACOS -> KnownOperatingSystem.MACOS;
+            case WINDOWS -> KnownOperatingSystem.WINDOWS;
+        };
     }
 
     /**

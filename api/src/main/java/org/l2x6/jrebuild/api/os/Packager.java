@@ -4,10 +4,11 @@
  */
 package org.l2x6.jrebuild.api.os;
 
+import io.smallrye.mutiny.Uni;
 import org.l2x6.jrebuild.api.os.Tool.InstalledTool;
 
 public interface Packager {
     String name();
 
-    InstalledTool install(Tool tool);
+    Uni<InstalledTool> install(Tool tool);
 }

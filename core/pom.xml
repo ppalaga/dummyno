@@ -36,8 +36,8 @@
             <artifactId>jrebuild-reproducible-central</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.foojay.api</groupId>
-            <artifactId>discoclient</artifactId>
+            <groupId>org.l2x6.discotheq</groupId>
+            <artifactId>discotheq</artifactId>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
